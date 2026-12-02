@@ -35,7 +35,6 @@
         }
     </script>
     <style>
-        /* Custom geometric clinical overlay & glassmorphism matching reference aesthetic */
         .hero-bg {
             background-color: #0A192F;
             background-image: 
@@ -66,7 +65,6 @@
             box-shadow: 0 20px 35px -10px rgba(0, 180, 162, 0.25);
         }
 
-        /* High-Craft Motion Keyframes */
         @keyframes floatAmbient {
             0% { transform: translate3d(0, 0, 0) scale(1); }
             50% { transform: translate3d(14px, -10px, 0) scale(1.03); }
@@ -74,36 +72,18 @@
         }
 
         @keyframes heroStaggerUp {
-            from {
-                opacity: 0;
-                transform: translate3d(0, 26px, 0);
-            }
-            to {
-                opacity: 1;
-                transform: translate3d(0, 0, 0);
-            }
+            from { opacity: 0; transform: translate3d(0, 26px, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
         }
 
         @keyframes springModalIn {
-            0% {
-                opacity: 0;
-                transform: scale(0.92) translateY(16px);
-            }
-            100% {
-                opacity: 1;
-                transform: scale(1) translateY(0);
-            }
+            0% { opacity: 0; transform: scale(0.92) translateY(16px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
         }
 
         @keyframes tabSlideIn {
-            from {
-                opacity: 0;
-                transform: translateY(12px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         @keyframes pulseBeacon {
@@ -116,18 +96,12 @@
             to { width: 0%; }
         }
 
-        @keyframes rowHighlight {
-            0% { background-color: rgba(0, 180, 162, 0.22); }
-            100% { background-color: transparent; }
-        }
-
         .animate-hero-1 { animation: heroStaggerUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
         .animate-hero-2 { animation: heroStaggerUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both; }
         .animate-hero-3 { animation: heroStaggerUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both; }
         .animate-hero-4 { animation: heroStaggerUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.36s both; }
         .animate-modal-spring { animation: springModalIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
         .animate-tab-view { animation: tabSlideIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
-        .animate-row-new { animation: rowHighlight 2.2s ease-out forwards; }
 
         .emergency-beacon::before {
             content: '';
@@ -138,7 +112,6 @@
             animation: pulseBeacon 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
         }
 
-        /* Scroll Reveal Utility Classes */
         .reveal-on-scroll {
             opacity: 0;
             transform: translateY(24px);
@@ -149,7 +122,6 @@
             transform: translateY(0);
         }
 
-        /* 3D Interactive Card Tilt & Canvas Styling */
         .tilt-3d-card {
             transform-style: preserve-3d;
             transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
@@ -162,12 +134,8 @@
         }
 
         @media print {
-            body * {
-                visibility: hidden;
-            }
-            #printable-area, #printable-area * {
-                visibility: visible;
-            }
+            body * { visibility: hidden; }
+            #printable-area, #printable-area * { visibility: visible; }
             #printable-area {
                 position: fixed;
                 left: 0;
@@ -177,60 +145,33 @@
                 color: black !important;
                 padding: 24px;
             }
-            .no-print {
-                display: none !important;
-            }
+            .no-print { display: none !important; }
         }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased selection:bg-teal-500 selection:text-white">
 
-    <!-- Toast Notification Container (Replaces alert() per system rules) -->
     <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-3 max-w-sm w-full pointer-events-none"></div>
-
-    <!-- Root Application Container -->
     <div id="app"></div>
-
-    <!-- Modal Overlay Container -->
     <div id="modal-root"></div>
 
     <script>
         /**
          * CLINIQ HEALTH — HOSPITAL MANAGEMENT SYSTEM (HMS)
-         * Architecture: Strict Role-Based Access Control (FR1), Patient Record Management (FR2),
-         * Conflict-Free Appointment Engine (FR3), Digital Prescriptions (FR4), Billing & Receipts (FR5),
-         * Security Audit Logging & Data Integrity (NFR1-NFR5).
+         * Full-Stack Client connected to Express + MongoDB Atlas REST API
          */
 
-        // ==========================================
-        // 1. SECURITY & CRYPTO UTILITIES (NFR1, NFR2)
-        // ==========================================
+        // Update this URL once your backend is deployed (e.g., 'https://cliniq-api.onrender.com/api')
+        const API_BASE_URL = window.CLINIQ_API_URL || 'https://cliniq-hms-backend.onrender.com/api';
+
         const Security = {
-            // Deterministic hash simulation for password verification (never storing plaintext comparison directly in UI)
-            hashPassword(raw) {
-                let hash = 5381;
-                const salted = `cliniq_salt_2026_${raw}`;
-                for (let i = 0; i < salted.length; i++) {
-                    hash = ((hash << 5) + hash) + salted.charCodeAt(i);
-                }
-                return 'sha256_' + Math.abs(hash).toString(16).padStart(8, '0');
-            },
             sanitize(str) {
                 if (typeof str !== 'string') return str;
                 const div = document.createElement('div');
                 div.textContent = str.trim();
                 return div.innerHTML;
-            },
-            maskId(id) {
-                if (!id || id.length < 6) return id;
-                return id.slice(0, 4) + '••••' + id.slice(-3);
             }
         };
-
-        // ==========================================
-        // 2. PERSISTENT DATA STORE & INITIAL SEEDING
-        // ==========================================
-        const STORAGE_KEY = 'cliniq_hms_production_v2';
 
         const DEFAULT_TIME_SLOTS = [
             '09:00 AM', '09:30 AM', '10:00 AM', '10:30 AM',
@@ -244,222 +185,41 @@
             return d.toISOString().split('T')[0];
         }
 
-        const InitialSeedData = {
-            users: [
-                {
-                    userId: 'USR-ADM-01',
-                    username: 'AHAD',
-                    passwordHash: Security.hashPassword('ahad123'),
-                    role: 'ADMIN',
-                    fullName: 'AHAD',
-                    title: 'Chief Systems & Hospital Administrator',
-                    department: 'Executive Operations',
-                    active: true
-                },
-                {
-                    userId: 'USR-DOC-01',
-                    doctorId: 'DOC-101',
-                    username: 'dr.sharma@cliniq.org',
-                    passwordHash: Security.hashPassword('Doctor@123'),
-                    role: 'DOCTOR',
-                    fullName: 'Dr. Ananya Sharma, MD',
-                    specialization: 'Cardiology & Interventional Medicine',
-                    experience: '14 Years',
-                    consultationFee: 800,
-                    active: true
-                },
-                {
-                    userId: 'USR-DOC-02',
-                    doctorId: 'DOC-102',
-                    username: 'dr.menon@cliniq.org',
-                    passwordHash: Security.hashPassword('Doctor@123'),
-                    role: 'DOCTOR',
-                    fullName: 'Dr. Rohan Menon, MS',
-                    specialization: 'Neurology & Clinical Neurosciences',
-                    experience: '11 Years',
-                    consultationFee: 950,
-                    active: true
-                },
-                {
-                    userId: 'USR-DOC-03',
-                    doctorId: 'DOC-103',
-                    username: 'dr.kapoor@cliniq.org',
-                    passwordHash: Security.hashPassword('Doctor@123'),
-                    role: 'DOCTOR',
-                    fullName: 'Dr. Meera Kapoor, DNB',
-                    specialization: 'Orthopedics & Sports Medicine',
-                    experience: '9 Years',
-                    consultationFee: 700,
-                    active: true
-                },
-                {
-                    userId: 'USR-STF-01',
-                    staffId: 'STF-201',
-                    username: 'reception@cliniq.org',
-                    passwordHash: Security.hashPassword('Staff@123'),
-                    role: 'STAFF',
-                    fullName: 'Priya Nair',
-                    department: 'Front Desk & Revenue Cycle Billing',
-                    active: true
-                },
-                {
-                    userId: 'USR-PAT-01',
-                    patientId: 'PAT-2026-001',
-                    username: 'arjun.verma@gmail.com',
-                    passwordHash: Security.hashPassword('Patient@123'),
-                    role: 'PATIENT',
-                    fullName: 'Arjun Verma',
-                    active: true
-                },
-                {
-                    userId: 'USR-PAT-02',
-                    patientId: 'PAT-2026-002',
-                    username: 'sneha.kulkarni@gmail.com',
-                    passwordHash: Security.hashPassword('Patient@123'),
-                    role: 'PATIENT',
-                    fullName: 'Sneha Kulkarni',
-                    active: true
-                }
-            ],
-            patients: [
-                {
-                    patientId: 'PAT-2026-001',
-                    userId: 'USR-PAT-01',
-                    fullName: 'Arjun Verma',
-                    age: 38,
-                    gender: 'Male',
-                    bloodGroup: 'O+',
-                    phone: '+91 98450 11223',
-                    email: 'arjun.verma@gmail.com',
-                    address: '42 Indiranagar 2nd Stage, Bengaluru',
-                    medicalHistory: 'Mild hypertension managed with lifestyle modification. No known drug allergies.',
-                    registeredAt: getTodayISO(-12),
-                    registeredBy: 'STF-201'
-                },
-                {
-                    patientId: 'PAT-2026-002',
-                    userId: 'USR-PAT-02',
-                    fullName: 'Sneha Kulkarni',
-                    age: 29,
-                    gender: 'Female',
-                    bloodGroup: 'A+',
-                    phone: '+91 98450 44556',
-                    email: 'sneha.kulkarni@gmail.com',
-                    address: '18 Koramangala 4th Block, Bengaluru',
-                    medicalHistory: 'Seasonal allergic rhinitis. Penicillin sensitivity noted.',
-                    registeredAt: getTodayISO(-5),
-                    registeredBy: 'STF-201'
-                }
-            ],
-            appointments: [
-                {
-                    appointmentId: 'APT-8801',
-                    patientId: 'PAT-2026-001',
-                    patientName: 'Arjun Verma',
-                    doctorId: 'DOC-101',
-                    doctorName: 'Dr. Ananya Sharma, MD',
-                    department: 'Cardiology & Interventional Medicine',
-                    date: getTodayISO(0),
-                    timeSlot: '10:00 AM',
-                    reason: 'Routine cardiac evaluation & ECG review',
-                    status: 'Scheduled',
-                    createdAt: getTodayISO(-1)
-                },
-                {
-                    appointmentId: 'APT-8802',
-                    patientId: 'PAT-2026-002',
-                    patientName: 'Sneha Kulkarni',
-                    doctorId: 'DOC-102',
-                    doctorName: 'Dr. Rohan Menon, MS',
-                    department: 'Neurology & Clinical Neurosciences',
-                    date: getTodayISO(0),
-                    timeSlot: '11:00 AM',
-                    reason: 'Recurring migraine headaches & visual aura assessment',
-                    status: 'Completed',
-                    createdAt: getTodayISO(-2)
-                }
-            ],
-            prescriptions: [
-                {
-                    prescriptionId: 'RX-5001',
-                    appointmentId: 'APT-8802',
-                    patientId: 'PAT-2026-002',
-                    patientName: 'Sneha Kulkarni',
-                    doctorId: 'DOC-102',
-                    doctorName: 'Dr. Rohan Menon, MS',
-                    diagnosis: 'Episodic Migraine without Aura',
-                    medicines: [
-                        { name: 'Sumatriptan 50mg', dosage: '1 Tablet', frequency: 'SOS at onset of headache', duration: '10 Days' },
-                        { name: 'Naproxen Sodium 250mg', dosage: '1 Tablet', frequency: 'Twice daily after meals', duration: '5 Days' }
-                    ],
-                    instructions: 'Maintain hydration, avoid bright screen glare during episodes, follow up in 2 weeks.',
-                    issuedDate: getTodayISO(0)
-                }
-            ],
-            invoices: [
-                {
-                    invoiceId: 'INV-9001',
-                    appointmentId: 'APT-8802',
-                    patientId: 'PAT-2026-002',
-                    patientName: 'Sneha Kulkarni',
-                    items: [
-                        { description: 'Neurology Specialist Consultation (Dr. Rohan Menon)', category: 'Consultation', amount: 950 },
-                        { description: 'Pharmacy: Sumatriptan & Naproxen Course', category: 'Medicine', amount: 420 },
-                        { description: 'Diagnostic: Digital Neuro-Screening Panel', category: 'Lab Test', amount: 650 }
-                    ],
-                    totalAmount: 2020,
-                    paymentStatus: 'Unpaid',
-                    paymentMethod: null,
-                    receiptRefNo: null,
-                    createdAt: getTodayISO(0),
-                    paidAt: null
-                }
-            ],
-            auditLogs: [
-                {
-                    id: 'LOG-1001',
-                    timestamp: new Date(Date.now() - 3600000).toLocaleString(),
-                    actorRole: 'SYSTEM',
-                    actorName: 'Cliniq Core Engine',
-                    action: 'SYSTEM_INITIALIZED',
-                    details: 'HIPAA/GDPR clinical data encryption & role-isolation policies active.'
-                }
-            ]
-        };
+        // ==========================================
+        // 1. API CLIENT & REMOTE DATA STORE
+        // ==========================================
+        async function apiRequest(path, options = {}) {
+            const token = sessionStorage.getItem('cliniq_jwt_token');
+            const headers = {
+                'Content-Type': 'application/json',
+                ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+                ...(options.headers || {})
+            };
 
-        class HMSStore {
+            const res = await fetch(`${API_BASE_URL}${path}`, {
+                ...options,
+                headers
+            });
+
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                throw new Error(data.error || `Request failed with status ${res.status}`);
+            }
+            return data;
+        }
+
+        class RemoteHMSStore {
             constructor() {
-                this.state = this.load();
+                this.state = {
+                    users: [],
+                    patients: [],
+                    appointments: [],
+                    prescriptions: [],
+                    invoices: [],
+                    auditLogs: []
+                };
+                this.takenSlots = [];
                 this.session = this.loadSession();
-            }
-
-            load() {
-                try {
-                    const raw = localStorage.getItem(STORAGE_KEY);
-                    if (!raw) {
-                        localStorage.setItem(STORAGE_KEY, JSON.stringify(InitialSeedData));
-                        return JSON.parse(JSON.stringify(InitialSeedData));
-                    }
-                    const parsed = JSON.parse(raw);
-                    // Ensure primary Admin account is always synced to AHAD
-                    const admIdx = parsed.users?.findIndex(u => u.userId === 'USR-ADM-01');
-                    if (admIdx !== undefined && admIdx !== -1) {
-                        parsed.users[admIdx].username = 'AHAD';
-                        parsed.users[admIdx].fullName = 'AHAD';
-                        parsed.users[admIdx].passwordHash = Security.hashPassword('ahad123');
-                    }
-                    return parsed;
-                } catch (e) {
-                    return JSON.parse(JSON.stringify(InitialSeedData));
-                }
-            }
-
-            save() {
-                try {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
-                } catch (e) {
-                    showToast('Storage quota warning: Unable to persist changes locally.', 'error');
-                }
             }
 
             loadSession() {
@@ -471,40 +231,53 @@
                 }
             }
 
-            saveSession(userObj) {
+            saveSession(userObj, token = null) {
                 this.session = userObj;
                 if (userObj) {
                     sessionStorage.setItem('cliniq_active_session', JSON.stringify(userObj));
+                    if (token) sessionStorage.setItem('cliniq_jwt_token', token);
                 } else {
                     sessionStorage.removeItem('cliniq_active_session');
+                    sessionStorage.removeItem('cliniq_jwt_token');
                 }
             }
 
-            logAudit(actorRole, actorName, action, details) {
-                const entry = {
-                    id: 'LOG-' + Math.floor(1000 + Math.random() * 9000),
-                    timestamp: new Date().toLocaleString(),
-                    actorRole,
-                    actorName,
-                    action,
-                    details
-                };
-                this.state.auditLogs.unshift(entry);
-                if (this.state.auditLogs.length > 100) this.state.auditLogs.pop();
-                this.save();
+            async loadPublicDoctors() {
+                try {
+                    const doctors = await apiRequest('/public/doctors');
+                    this.state.users = doctors;
+                } catch (err) {
+                    console.warn('Could not fetch public doctors from API:', err.message);
+                }
             }
 
-            resetDatabase() {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(InitialSeedData));
-                this.state = JSON.parse(JSON.stringify(InitialSeedData));
-                this.logAudit('ADMIN', this.session?.fullName || 'System', 'DATABASE_RESET', 'Hospital clinical datasets restored to baseline.');
+            async syncWorkspace() {
+                if (!this.session) {
+                    await this.loadPublicDoctors();
+                    return;
+                }
+                try {
+                    const [workspace, taken] = await Promise.all([
+                        apiRequest('/workspace'),
+                        apiRequest('/appointments/taken-slots')
+                    ]);
+                    this.state = workspace;
+                    this.takenSlots = taken;
+                } catch (err) {
+                    if (err.message.includes('Session expired') || err.message.includes('Authentication required')) {
+                        this.saveSession(null);
+                        showToast('Session expired. Please sign in again.', 'warning');
+                    } else {
+                        showToast(`Sync Error: ${err.message}`, 'error');
+                    }
+                }
             }
         }
 
-        const store = new HMSStore();
+        const store = new RemoteHMSStore();
 
         // ==========================================
-        // 3. UI FEEDBACK & MODAL HELPERS
+        // 2. UI FEEDBACK & MODAL HELPERS
         // ==========================================
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
@@ -555,58 +328,36 @@
         }
 
         // ==========================================
-        // 4. ROLE-BASED ACCESS CONTROL ENGINE (FR1)
+        // 3. AUTHENTICATION CONTROLLER
         // ==========================================
         const AuthController = {
-            attemptLogin(username, password, expectedRole) {
-                const rawSanitized = Security.sanitize(username);
-                const cleanUser = rawSanitized.toLowerCase();
-                const hashed = Security.hashPassword(password);
-
-                const account = store.state.users.find(u => u.username.toLowerCase() === cleanUser);
-
-                if (!account) {
-                    store.logAudit('ANONYMOUS', rawSanitized || 'Unknown', 'LOGIN_FAILED', 'Account identifier not found.');
-                    return { ok: false, error: 'Invalid credentials. No registered hospital account matches this ID.' };
+            async attemptLogin(username, password, expectedRole) {
+                try {
+                    const data = await apiRequest('/auth/login', {
+                        method: 'POST',
+                        body: JSON.stringify({ username, password, expectedRole })
+                    });
+                    store.saveSession(data.user, data.token);
+                    await store.syncWorkspace();
+                    return { ok: true, user: data.user };
+                } catch (err) {
+                    return { ok: false, error: err.message };
                 }
-
-                if (!account.active) {
-                    store.logAudit(account.role, account.fullName, 'LOGIN_BLOCKED', 'Attempted login to deactivated account.');
-                    return { ok: false, error: 'Account suspended. Contact Hospital Systems Administrator (AHAD).' };
-                }
-
-                if (account.passwordHash !== hashed) {
-                    store.logAudit(account.role, account.fullName, 'LOGIN_FAILED', 'Invalid password signature.');
-                    return { ok: false, error: 'Authentication failed. Incorrect password provided.' };
-                }
-
-                // STRICT ROLE VERIFICATION: Prevents Patient logging into Admin/Doctor/Staff or vice versa
-                if (expectedRole && account.role !== expectedRole) {
-                    store.logAudit(account.role, account.fullName, 'RBAC_VIOLATION_BLOCKED', `User with role [${account.role}] attempted unauthorized entry into [${expectedRole}] portal.`);
-                    return {
-                        ok: false,
-                        error: `Access Denied (Role Conflict): Your credentials belong to the ${account.role} role and cannot access the ${expectedRole} portal.`
-                    };
-                }
-
-                // Create sanitized session object without passwordHash
-                const { passwordHash, ...safeSession } = account;
-                store.saveSession(safeSession);
-                store.logAudit(account.role, account.fullName, 'LOGIN_SUCCESS', `Authenticated into ${account.role} workspace.`);
-                return { ok: true, user: safeSession };
             },
 
-            logout() {
-                if (store.session) {
-                    store.logAudit(store.session.role, store.session.fullName, 'LOGOUT', 'Session terminated cleanly.');
+            async logout() {
+                try {
+                    await apiRequest('/auth/logout', { method: 'POST' });
+                } catch {
+                    // Ignore network failure on logout
                 }
                 store.saveSession(null);
                 AppState.activeTab = 'overview';
+                await store.loadPublicDoctors();
                 renderApp();
                 showToast('You have been securely logged out.', 'success');
             },
 
-            // Route / Action Guard verifying current session holds required role(s)
             guard(allowedRoles) {
                 if (!store.session) return false;
                 return allowedRoles.includes(store.session.role);
@@ -614,276 +365,106 @@
         };
 
         // ==========================================
-        // 5. CORE CLINICAL & OPERATIONAL MODULES
+        // 4. CLINICAL ENGINE (API-BACKED)
         // ==========================================
         const ClinicalEngine = {
-            // FR2: Authorized Staff / Admin registers a patient with duplicate & integrity checks
-            registerPatient(payload) {
-                if (!AuthController.guard(['STAFF', 'ADMIN'])) {
-                    showToast('Security Violation: Only Authorized Staff or Admin can create patient records.', 'error');
+            async registerPatient(payload) {
+                try {
+                    const newPatient = await apiRequest('/patients', {
+                        method: 'POST',
+                        body: JSON.stringify(payload)
+                    });
+                    await store.syncWorkspace();
+                    showToast(`Patient Registered! Unique ID: ${newPatient.patientId}`, 'success');
+                    return true;
+                } catch (err) {
+                    showToast(err.message, 'error');
                     return false;
                 }
-
-                const fullName = Security.sanitize(payload.fullName);
-                const email = Security.sanitize(payload.email).toLowerCase();
-                const phone = Security.sanitize(payload.phone);
-                const age = parseInt(payload.age, 10);
-                const gender = Security.sanitize(payload.gender);
-                const bloodGroup = Security.sanitize(payload.bloodGroup);
-                const address = Security.sanitize(payload.address);
-                const medicalHistory = Security.sanitize(payload.medicalHistory) || 'No prior conditions reported.';
-
-                if (!fullName || !email || !phone || isNaN(age) || age < 0 || age > 130) {
-                    showToast('Validation Error: Please enter valid patient name, email, phone, and age.', 'error');
-                    return false;
-                }
-
-                // NFR4: Duplicate prevention check
-                const duplicate = store.state.patients.find(p => p.email.toLowerCase() === email || p.phone === phone);
-                if (duplicate) {
-                    showToast(`Duplicate Record Prevented: Patient already exists (${duplicate.patientId} - ${duplicate.fullName}).`, 'error');
-                    return false;
-                }
-
-                const nextNum = String(store.state.patients.length + 1).padStart(3, '0');
-                const patientId = `PAT-2026-${nextNum}`;
-                const userId = `USR-PAT-${nextNum}`;
-
-                const newPatient = {
-                    patientId,
-                    userId,
-                    fullName,
-                    age,
-                    gender,
-                    bloodGroup,
-                    phone,
-                    email,
-                    address,
-                    medicalHistory,
-                    registeredAt: getTodayISO(0),
-                    registeredBy: store.session.staffId || store.session.userId
-                };
-
-                // Also provision Patient portal login account automatically
-                const newUser = {
-                    userId,
-                    patientId,
-                    username: email,
-                    passwordHash: Security.hashPassword(payload.initialPassword || 'Patient@123'),
-                    role: 'PATIENT',
-                    fullName,
-                    active: true
-                };
-
-                store.state.patients.unshift(newPatient);
-                store.state.users.push(newUser);
-                store.logAudit(store.session.role, store.session.fullName, 'PATIENT_REGISTERED', `Created patient record ${patientId} for ${fullName}.`);
-                store.save();
-                showToast(`Patient Registered! Unique ID: ${patientId}`, 'success');
-                return true;
             },
 
-            // FR3: Conflict-Free Appointment Scheduling Engine
             isSlotTaken(doctorId, date, timeSlot, patientId = null) {
-                return store.state.appointments.some(apt => {
-                    if (apt.status === 'Cancelled') return false;
-                    const sameDateTime = apt.date === date && apt.timeSlot === timeSlot;
+                return store.takenSlots.some(slot => {
+                    const sameDateTime = slot.date === date && slot.timeSlot === timeSlot;
                     if (!sameDateTime) return false;
-                    // Conflict if Doctor is already booked OR Patient already has an appointment at same time
-                    return apt.doctorId === doctorId || (patientId && apt.patientId === patientId);
+                    return slot.doctorId === doctorId || (patientId && slot.patientId === patientId);
                 });
             },
 
-            bookAppointment({ patientId, doctorId, date, timeSlot, reason }) {
-                if (!AuthController.guard(['PATIENT', 'STAFF', 'ADMIN'])) {
-                    showToast('Unauthorized action: Cannot schedule appointments from current role.', 'error');
+            async bookAppointment({ patientId, doctorId, date, timeSlot, reason }) {
+                try {
+                    const newApt = await apiRequest('/appointments', {
+                        method: 'POST',
+                        body: JSON.stringify({ patientId, doctorId, date, timeSlot, reason })
+                    });
+                    await store.syncWorkspace();
+                    showToast(`Appointment Confirmed (${newApt.appointmentId}) for ${date} at ${timeSlot}.`, 'success');
+                    return true;
+                } catch (err) {
+                    showToast(err.message, 'error');
                     return false;
                 }
-
-                // If logged in as Patient, force patientId to be strictly their own ID (zero cross-patient booking)
-                const effectivePatientId = store.session.role === 'PATIENT' ? store.session.patientId : patientId;
-                const patient = store.state.patients.find(p => p.patientId === effectivePatientId);
-                const doctor = store.state.users.find(u => u.role === 'DOCTOR' && u.doctorId === doctorId);
-
-                if (!patient || !doctor || !date || !timeSlot) {
-                    showToast('Validation Error: Select a valid patient, doctor, date, and time slot.', 'error');
-                    return false;
-                }
-
-                // Real-time Conflict Check
-                if (this.isSlotTaken(doctorId, date, timeSlot, effectivePatientId)) {
-                    showToast(`Scheduling Conflict: ${doctor.fullName} or patient is unavailable on ${date} at ${timeSlot}.`, 'error');
-                    return false;
-                }
-
-                const newApt = {
-                    appointmentId: 'APT-' + Math.floor(1000 + Math.random() * 9000),
-                    patientId: patient.patientId,
-                    patientName: patient.fullName,
-                    doctorId: doctor.doctorId,
-                    doctorName: doctor.fullName,
-                    department: doctor.specialization,
-                    date,
-                    timeSlot,
-                    reason: Security.sanitize(reason) || 'General Clinical Consultation',
-                    status: 'Scheduled',
-                    createdAt: getTodayISO(0)
-                };
-
-                store.state.appointments.unshift(newApt);
-                store.logAudit(store.session.role, store.session.fullName, 'APPOINTMENT_BOOKED', `Scheduled ${newApt.appointmentId} (${patient.patientId} with ${doctor.fullName} on ${date} @ ${timeSlot}).`);
-                store.save();
-                showToast(`Appointment Confirmed (${newApt.appointmentId}) for ${date} at ${timeSlot}.`, 'success');
-                return true;
             },
 
-            cancelAppointment(appointmentId) {
-                const apt = store.state.appointments.find(a => a.appointmentId === appointmentId);
-                if (!apt) return;
-
-                // Role ownership check
-                if (store.session.role === 'PATIENT' && apt.patientId !== store.session.patientId) {
-                    showToast('Access Denied: You can only cancel your own appointments.', 'error');
-                    return;
+            async cancelAppointment(appointmentId) {
+                try {
+                    await apiRequest(`/appointments/${appointmentId}/cancel`, { method: 'PATCH' });
+                    await store.syncWorkspace();
+                    showToast(`Appointment ${appointmentId} has been cancelled.`, 'warning');
+                    renderApp();
+                } catch (err) {
+                    showToast(err.message, 'error');
                 }
-                if (store.session.role === 'DOCTOR' && apt.doctorId !== store.session.doctorId) {
-                    showToast('Access Denied: Appointment belongs to another specialist.', 'error');
-                    return;
-                }
-
-                apt.status = 'Cancelled';
-                store.logAudit(store.session.role, store.session.fullName, 'APPOINTMENT_CANCELLED', `Cancelled appointment ${appointmentId}.`);
-                store.save();
-                showToast(`Appointment ${appointmentId} has been cancelled.`, 'warning');
-                renderApp();
             },
 
-            // FR4: Doctor issues Digital Prescription
-            createPrescription({ appointmentId, diagnosis, medicines, instructions }) {
-                if (!AuthController.guard(['DOCTOR'])) {
-                    showToast('Access Denied: Only licensed Doctors can issue clinical prescriptions.', 'error');
+            async createPrescription({ appointmentId, diagnosis, medicines, instructions }) {
+                try {
+                    const rx = await apiRequest('/prescriptions', {
+                        method: 'POST',
+                        body: JSON.stringify({ appointmentId, diagnosis, medicines, instructions })
+                    });
+                    await store.syncWorkspace();
+                    showToast(`Digital Prescription ${rx.prescriptionId} attached to patient record.`, 'success');
+                    return true;
+                } catch (err) {
+                    showToast(err.message, 'error');
                     return false;
                 }
-
-                const apt = store.state.appointments.find(a => a.appointmentId === appointmentId);
-                if (!apt || apt.doctorId !== store.session.doctorId) {
-                    showToast('Security Violation: Appointment not assigned to your clinical schedule.', 'error');
-                    return false;
-                }
-
-                if (!diagnosis || !medicines || medicines.length === 0) {
-                    showToast('Validation Error: Diagnosis and at least one medication are required.', 'error');
-                    return false;
-                }
-
-                const rx = {
-                    prescriptionId: 'RX-' + Math.floor(1000 + Math.random() * 9000),
-                    appointmentId: apt.appointmentId,
-                    patientId: apt.patientId,
-                    patientName: apt.patientName,
-                    doctorId: store.session.doctorId,
-                    doctorName: store.session.fullName,
-                    diagnosis: Security.sanitize(diagnosis),
-                    medicines: medicines.map(m => ({
-                        name: Security.sanitize(m.name),
-                        dosage: Security.sanitize(m.dosage),
-                        frequency: Security.sanitize(m.frequency),
-                        duration: Security.sanitize(m.duration)
-                    })),
-                    instructions: Security.sanitize(instructions) || 'Follow prescribed dosage strictly.',
-                    issuedDate: getTodayISO(0)
-                };
-
-                store.state.prescriptions.unshift(rx);
-                apt.status = 'Completed';
-                store.logAudit('DOCTOR', store.session.fullName, 'PRESCRIPTION_ISSUED', `Issued ${rx.prescriptionId} for patient ${apt.patientId}.`);
-                store.save();
-                showToast(`Digital Prescription ${rx.prescriptionId} attached to patient record.`, 'success');
-                return true;
             },
 
-            // FR5: Staff generates itemized Invoice
-            generateInvoice({ patientId, appointmentId, items }) {
-                if (!AuthController.guard(['STAFF', 'ADMIN'])) {
-                    showToast('Access Denied: Only Authorized Billing Staff can generate invoices.', 'error');
+            async generateInvoice({ patientId, appointmentId, items }) {
+                try {
+                    const inv = await apiRequest('/invoices', {
+                        method: 'POST',
+                        body: JSON.stringify({ patientId, appointmentId, items })
+                    });
+                    await store.syncWorkspace();
+                    showToast(`Invoice ${inv.invoiceId} created for ₹${inv.totalAmount.toLocaleString()}.`, 'success');
+                    return true;
+                } catch (err) {
+                    showToast(err.message, 'error');
                     return false;
                 }
-
-                const patient = store.state.patients.find(p => p.patientId === patientId);
-                if (!patient || !items || items.length === 0) {
-                    showToast('Validation Error: Patient and valid billing line items are required.', 'error');
-                    return false;
-                }
-
-                const sanitizedItems = items.map(it => ({
-                    description: Security.sanitize(it.description),
-                    category: Security.sanitize(it.category || 'Service'),
-                    amount: Math.max(0, parseFloat(it.amount) || 0)
-                })).filter(it => it.description && it.amount > 0);
-
-                if (sanitizedItems.length === 0) {
-                    showToast('Validation Error: Enter at least one valid charge greater than ₹0.', 'error');
-                    return false;
-                }
-
-                const totalAmount = sanitizedItems.reduce((sum, i) => sum + i.amount, 0);
-
-                const inv = {
-                    invoiceId: 'INV-' + Math.floor(1000 + Math.random() * 9000),
-                    appointmentId: appointmentId || 'DIRECT',
-                    patientId: patient.patientId,
-                    patientName: patient.fullName,
-                    items: sanitizedItems,
-                    totalAmount,
-                    paymentStatus: 'Unpaid',
-                    paymentMethod: null,
-                    receiptRefNo: null,
-                    createdAt: getTodayISO(0),
-                    paidAt: null
-                };
-
-                store.state.invoices.unshift(inv);
-                store.logAudit(store.session.role, store.session.fullName, 'INVOICE_GENERATED', `Generated ${inv.invoiceId} (₹${totalAmount}) for ${patient.patientId}.`);
-                store.save();
-                showToast(`Invoice ${inv.invoiceId} created for ₹${totalAmount.toLocaleString()}.`, 'success');
-                return true;
             },
 
-            // FR5: Process Payment & Generate Unique Receipt Reference Number
-            recordPayment(invoiceId, paymentMethod) {
-                const inv = store.state.invoices.find(i => i.invoiceId === invoiceId);
-                if (!inv) return false;
-
-                // Patients can only pay their own invoices; Staff/Admin can record any payment
-                if (store.session.role === 'PATIENT' && inv.patientId !== store.session.patientId) {
-                    showToast('Security Violation: Unauthorized invoice payment attempt blocked.', 'error');
+            async recordPayment(invoiceId, paymentMethod) {
+                try {
+                    const updated = await apiRequest(`/invoices/${invoiceId}/pay`, {
+                        method: 'POST',
+                        body: JSON.stringify({ paymentMethod })
+                    });
+                    await store.syncWorkspace();
+                    showToast(`Payment Successful! Receipt Ref: ${updated.receiptRefNo}`, 'success');
+                    return true;
+                } catch (err) {
+                    showToast(err.message, 'error');
                     return false;
                 }
-                if (!AuthController.guard(['PATIENT', 'STAFF', 'ADMIN'])) {
-                    showToast('Access Denied: Current role cannot process financial transactions.', 'error');
-                    return false;
-                }
-
-                if (inv.paymentStatus === 'Paid') {
-                    showToast('Invoice is already settled.', 'warning');
-                    return false;
-                }
-
-                const receiptRefNo = 'RCP-' + new Date().getFullYear() + '-' + Math.floor(100000 + Math.random() * 900000);
-                inv.paymentStatus = 'Paid';
-                inv.paymentMethod = Security.sanitize(paymentMethod) || 'UPI / Card';
-                inv.receiptRefNo = receiptRefNo;
-                inv.paidAt = new Date().toLocaleString();
-
-                store.logAudit(store.session.role, store.session.fullName, 'PAYMENT_SETTLED', `Settled ${inv.invoiceId} via ${inv.paymentMethod}. Receipt: ${receiptRefNo}.`);
-                store.save();
-                showToast(`Payment Successful! Receipt Ref: ${receiptRefNo}`, 'success');
-                return true;
             }
         };
 
         // ==========================================
-        // 6. APPLICATION STATE & ROUTER
+        // 5. APPLICATION STATE & ROUTER
         // ==========================================
         const AppState = {
             activeTab: 'overview',
@@ -897,7 +478,7 @@
         }
 
         // ==========================================
-        // 7. MODALS (LOGIN, RECEIPT, PRESCRIPTION, BOOKING)
+        // 6. MODALS
         // ==========================================
         function openLoginModal(preselectedRole = 'PATIENT') {
             openModal(`
@@ -909,7 +490,7 @@
                             </div>
                             <div>
                                 <h3 class="text-xl font-bold text-navy-900">Cliniq Secure Portal Sign-In</h3>
-                                <p class="text-xs text-slate-500">Role-verified clinical & patient authentication</p>
+                                <p class="text-xs text-slate-500">MongoDB-backed role-verified clinical authentication</p>
                             </div>
                         </div>
                         <button onclick="closeModal()" class="p-2 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100">
@@ -946,15 +527,14 @@
                                 class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none text-sm transition">
                         </div>
 
-                        <button type="submit" class="w-full py-3 px-4 bg-teal-500 hover:bg-teal-600 active:scale-[0.99] text-white font-semibold rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                        <button type="submit" id="login-submit-btn" class="w-full py-3 px-4 bg-teal-500 hover:bg-teal-600 active:scale-[0.99] text-white font-semibold rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
                             <span>Authenticate & Enter Workspace</span>
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                         </button>
                     </form>
 
-                    <!-- Quick Credential Autofill inside Login Modal for Role Verification -->
                     <div class="mt-6 pt-5 border-t border-slate-100">
-                        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Quick Role Credential Autofill (Test RBAC Isolation)</p>
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Quick Role Credential Autofill (Seeded MongoDB Accounts)</p>
                         <div class="grid grid-cols-2 gap-2 text-xs">
                             <button type="button" onclick="fillCredentials('PATIENT', 'arjun.verma@gmail.com', 'Patient@123')" class="p-2 rounded-lg bg-slate-50 hover:bg-teal-50 border border-slate-200 text-left transition transform hover:-translate-y-0.5">
                                 <span class="font-bold text-navy-900 block">Patient Account</span>
@@ -1022,13 +602,17 @@
             document.getElementById('login-error-box')?.classList.add('hidden');
         }
 
-        function handleLoginSubmit(e) {
+        async function handleLoginSubmit(e) {
             e.preventDefault();
+            const btn = document.getElementById('login-submit-btn');
             const role = document.querySelector('input[name="portalRole"]:checked')?.value;
             const username = document.getElementById('login-username').value;
             const password = document.getElementById('login-password').value;
 
-            const result = AuthController.attemptLogin(username, password, role);
+            if (btn) btn.disabled = true;
+            const result = await AuthController.attemptLogin(username, password, role);
+            if (btn) btn.disabled = false;
+
             if (!result.ok) {
                 const errBox = document.getElementById('login-error-box');
                 errBox.textContent = result.error;
@@ -1046,12 +630,6 @@
         function openInvoiceReceiptModal(invoiceId) {
             const inv = store.state.invoices.find(i => i.invoiceId === invoiceId);
             if (!inv) return;
-
-            // Strict view isolation: Patient can only view their own invoice
-            if (store.session?.role === 'PATIENT' && inv.patientId !== store.session.patientId) {
-                showToast('Access Denied: You cannot view another patient’s financial statement.', 'error');
-                return;
-            }
 
             openModal(`
                 <div id="printable-area" class="p-6 sm:p-8">
@@ -1134,7 +712,6 @@
 
                     <div class="mt-6 pt-4 border-t border-slate-100 flex justify-end gap-3 no-print">
                         <button onclick="window.print()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-medium flex items-center gap-2">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                             Print Statement
                         </button>
                         <button onclick="closeModal()" class="px-5 py-2 rounded-xl bg-navy-900 text-white text-sm font-semibold hover:bg-navy-800">Done</button>
@@ -1143,9 +720,9 @@
             `);
         }
 
-        function executeInvoicePayment(invoiceId) {
+        async function executeInvoicePayment(invoiceId) {
             const method = document.getElementById('pay-method-select')?.value || 'UPI';
-            if (ClinicalEngine.recordPayment(invoiceId, method)) {
+            if (await ClinicalEngine.recordPayment(invoiceId, method)) {
                 openInvoiceReceiptModal(invoiceId);
                 renderApp();
             }
@@ -1154,11 +731,6 @@
         function openPrescriptionModal(rxId) {
             const rx = store.state.prescriptions.find(r => r.prescriptionId === rxId);
             if (!rx) return;
-
-            if (store.session?.role === 'PATIENT' && rx.patientId !== store.session.patientId) {
-                showToast('Access Denied: Medical records are strictly confidential.', 'error');
-                return;
-            }
 
             openModal(`
                 <div id="printable-area" class="p-6 sm:p-8">
@@ -1225,16 +797,14 @@
         }
 
         // ==========================================
-        // 8. PUBLIC HOSPITAL LANDING PAGE (INSPIRED BY DESIGN REF)
+        // 7. PUBLIC HOSPITAL LANDING PAGE
         // ==========================================
         function renderPublicLanding() {
             const doctors = store.state.users.filter(u => u.role === 'DOCTOR');
 
             return `
-                <!-- Top Navigation Bar matching Cliniq reference -->
                 <header class="sticky top-0 z-40 bg-navy-900/95 backdrop-blur-md border-b border-white/10 text-white">
                     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-                        <!-- Brand Logo -->
                         <a href="#" class="flex items-center gap-3 group">
                             <svg class="w-10 h-10 shrink-0 transition-transform duration-300 group-hover:scale-105 group-hover:rotate-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                                 <defs>
@@ -1254,7 +824,6 @@
                             </div>
                         </a>
 
-                        <!-- Navigation Links -->
                         <nav class="hidden md:flex items-center gap-8 text-xs font-bold uppercase tracking-widest text-slate-200">
                             <a href="#hero" class="hover:text-teal-400 transition">Home</a>
                             <a href="#departments" class="hover:text-teal-400 transition">Departments</a>
@@ -1262,7 +831,6 @@
                             <button onclick="openLoginModal('DOCTOR')" class="hover:text-teal-400 transition uppercase">Clinician Access</button>
                         </nav>
 
-                        <!-- Right CTA Buttons -->
                         <div class="flex items-center gap-3">
                             <button onclick="openLoginModal('STAFF')" class="hidden sm:inline-flex px-4 py-2.5 rounded-lg border border-white/20 hover:border-teal-400 text-xs font-semibold text-slate-200 hover:text-white transition">
                                 Staff Portal
@@ -1275,15 +843,12 @@
                     </div>
                 </header>
 
-                <!-- Hero Section with Geometric Teal/Navy Triangles & Glassmorphism Action Cards -->
                 <section id="hero" class="hero-bg relative overflow-hidden text-white">
                     <div class="geometric-triangles absolute inset-y-0 left-0 w-1/2 opacity-80 pointer-events-none"></div>
                     
                     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-20 lg:pt-16 lg:pb-24 relative z-10">
                         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                            <!-- Left Column: Clinical Headline & Subcopy -->
                             <div class="lg:col-span-6">
-                                <!-- Emblem Badge -->
                                 <div class="inline-flex items-center gap-3 mb-6 animate-hero-1">
                                     <div class="w-11 h-11 rounded-full bg-white/10 border border-white/25 flex items-center justify-center text-teal-400">
                                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
@@ -1302,7 +867,6 @@
                                 </p>
                             </div>
 
-                            <!-- Right Column: Ambient Floating 3D Clinical Syringe -->
                             <div class="lg:col-span-6 animate-hero-3 pointer-events-none select-none flex items-center justify-center">
                                 <div id="hero-3d-stage" class="relative w-full h-[360px] sm:h-[420px] lg:h-[460px] overflow-visible">
                                     <canvas id="hero-3d-canvas" aria-hidden="true"></canvas>
@@ -1310,9 +874,7 @@
                             </div>
                         </div>
 
-                        <!-- 3 Glassmorphism Action Cards Bar (Direct visual match to reference) -->
                         <div class="mt-14 grid grid-cols-1 md:grid-cols-3 rounded-2xl overflow-hidden shadow-2xl border border-white/20 animate-hero-4">
-                            <!-- Card 1: Our Service Providers -->
                             <a href="#specialists" class="glass-card p-7 flex flex-col justify-between group border-b md:border-b-0 md:border-r border-white/20">
                                 <div class="flex items-center justify-between">
                                     <span class="text-lg font-bold text-white">Our Service Providers</span>
@@ -1322,11 +884,10 @@
                                 </div>
                                 <div class="mt-6 flex items-center justify-between">
                                     <svg class="w-8 h-8 text-white/90 group-hover:scale-110 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
-                                    <span class="text-xs text-slate-200 font-medium">${doctors.length} Active Specialists</span>
+                                    <span class="text-xs text-slate-200 font-medium">${doctors.length || 3} Active Specialists</span>
                                 </div>
                             </a>
 
-                            <!-- Card 2: Book an Appointment -->
                             <button onclick="openLoginModal('PATIENT')" class="glass-card p-7 flex flex-col justify-between text-left group border-b md:border-b-0 md:border-r border-white/20">
                                 <div class="flex items-center justify-between w-full">
                                     <span class="text-lg font-bold text-white">Book an Appointment</span>
@@ -1340,7 +901,6 @@
                                 </div>
                             </button>
 
-                            <!-- Card 3: Have an Emergency? (Vibrant Teal Block with Pulsing Beacon) -->
                             <button onclick="openEmergencyModal()" class="bg-teal-500 hover:bg-teal-600 p-7 flex flex-col justify-between text-left transition-all duration-300 group">
                                 <div class="flex items-center justify-between w-full">
                                     <span class="text-lg font-bold text-white">Have an Emergency?</span>
@@ -1362,7 +922,6 @@
                     </div>
                 </section>
 
-                <!-- Clinical Departments Section -->
                 <section id="departments" class="py-20 bg-white">
                     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                         <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 reveal-on-scroll">
@@ -1393,7 +952,6 @@
                     </div>
                 </section>
 
-                <!-- Hospital Metrics Strip with Animated Counters -->
                 <section class="py-14 bg-navy-900 text-white border-y border-white/10">
                     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
                         <div class="reveal-on-scroll">
@@ -1415,7 +973,6 @@
                     </div>
                 </section>
 
-                <!-- Specialists Directory -->
                 <section id="specialists" class="py-20 bg-slate-50 border-t border-slate-200/70">
                     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                         <div class="text-center max-w-2xl mx-auto mb-14 reveal-on-scroll">
@@ -1430,7 +987,7 @@
                                     <div class="h-24 bg-gradient-to-r from-navy-900 to-navy-800 relative p-6 flex items-end overflow-hidden">
                                         <div class="geometric-triangles absolute inset-0 opacity-40"></div>
                                         <span class="relative z-10 px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-300 text-xs font-semibold">
-                                            ${doc.experience} Experience
+                                            ${doc.experience || '10+ Years'} Experience
                                         </span>
                                     </div>
                                     <div class="p-6 flex-1 flex flex-col justify-between">
@@ -1452,7 +1009,6 @@
                     </div>
                 </section>
 
-                <!-- Portal Role Gateway Footer -->
                 <footer class="bg-navy-950 text-slate-400 py-14 border-t border-white/10">
                     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-10">
                         <div class="md:col-span-2">
@@ -1461,7 +1017,7 @@
                                 <span class="text-xl font-extrabold tracking-tight">cliniq health</span>
                             </div>
                             <p class="text-sm text-slate-400 max-w-md leading-relaxed">
-                                Enterprise Hospital Management & Clinical Information System. Protected by end-to-end encryption, strict role-based access controls, and continuous audit logging.
+                                Enterprise Hospital Management & Clinical Information System backed by MongoDB Atlas. Protected by JWT authentication, strict role-based access controls, and server-side audit logging.
                             </p>
                         </div>
                         <div>
@@ -1485,12 +1041,10 @@
         }
 
         // ==========================================
-        // 9. AUTHENTICATED WORKSPACE SHELL & ROLE VIEWS
+        // 8. AUTHENTICATED WORKSPACE SHELL & VIEWS
         // ==========================================
         function renderAuthenticatedWorkspace() {
             const user = store.session;
-
-            // Define strictly isolated navigation tabs per role
             const roleMenus = {
                 PATIENT: [
                     { id: 'overview', label: 'My Health Summary' },
@@ -1530,7 +1084,6 @@
 
             return `
                 <div class="min-h-screen flex flex-col bg-slate-50">
-                    <!-- Top Authenticated Header -->
                     <header class="bg-navy-900 text-white border-b border-white/10 sticky top-0 z-30">
                         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
                             <div class="flex items-center gap-4">
@@ -1549,13 +1102,11 @@
                                     <p class="text-[11px] text-slate-400 mt-1">${user.patientId || user.doctorId || user.staffId || user.userId}</p>
                                 </div>
                                 <button onclick="AuthController.logout()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-rose-600 text-xs font-semibold text-white transition flex items-center gap-1.5">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
                                     <span>Sign Out</span>
                                 </button>
                             </div>
                         </div>
 
-                        <!-- Role-Isolated Sub-Navigation -->
                         <div class="bg-navy-800/80 border-t border-white/5">
                             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-2 overflow-x-auto py-2">
                                 ${tabs.map(t => `
@@ -1567,7 +1118,6 @@
                         </div>
                     </header>
 
-                    <!-- Role-Specific Content Container -->
                     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-tab-view">
                         ${renderRoleContent(user)}
                     </main>
@@ -1585,20 +1135,16 @@
             }
         }
 
-        // ------------------------------------------
-        // 9A. PATIENT PORTAL (Strictly Scoped to own patientId)
-        // ------------------------------------------
         function renderPatientPortal(user) {
             const patientRecord = store.state.patients.find(p => p.patientId === user.patientId);
-            const myAppointments = store.state.appointments.filter(a => a.patientId === user.patientId);
-            const myPrescriptions = store.state.prescriptions.filter(r => r.patientId === user.patientId);
-            const myInvoices = store.state.invoices.filter(i => i.patientId === user.patientId);
+            const myAppointments = store.state.appointments;
+            const myPrescriptions = store.state.prescriptions;
+            const myInvoices = store.state.invoices;
             const doctors = store.state.users.filter(u => u.role === 'DOCTOR');
 
             if (AppState.activeTab === 'overview') {
                 return `
                     <div class="space-y-6">
-                        <!-- Patient Identity Card -->
                         <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
                             <div>
                                 <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Verified Patient Health Record</span>
@@ -1616,7 +1162,6 @@
                             </div>
                         </div>
 
-                        <!-- KPI Metrics -->
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
                             <div class="bg-white p-5 rounded-2xl border border-slate-200">
                                 <span class="text-xs font-semibold text-slate-500">Upcoming / Past Visits</span>
@@ -1634,9 +1179,8 @@
                             </div>
                         </div>
 
-                        <!-- My Appointments Table -->
                         <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-                            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                            <div class="p-5 border-b border-slate-100">
                                 <h3 class="font-bold text-navy-900">My Scheduled Consultations</h3>
                             </div>
                             <div class="overflow-x-auto">
@@ -1686,7 +1230,7 @@
                 return `
                     <div class="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
                         <h2 class="text-xl font-extrabold text-navy-900">Book Conflict-Free Appointment</h2>
-                        <p class="text-xs text-slate-500 mt-1">Real-time availability verification prevents overlapping slots.</p>
+                        <p class="text-xs text-slate-500 mt-1">Real-time MongoDB availability verification prevents overlapping slots.</p>
 
                         <form onsubmit="handlePatientBookSubmit(event)" class="mt-6 space-y-5">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1738,7 +1282,6 @@
                     <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
                         <div class="p-6 border-b border-slate-100">
                             <h2 class="text-lg font-extrabold text-navy-900">My Digital Prescriptions</h2>
-                            <p class="text-xs text-slate-500">Issued directly by your consulting specialists.</p>
                         </div>
                         <div class="divide-y divide-slate-100">
                             ${myPrescriptions.length === 0 ? `<p class="p-8 text-center text-sm text-slate-400">No prescriptions issued on your record yet.</p>` : myPrescriptions.map(rx => `
@@ -1766,7 +1309,6 @@
                     <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
                         <div class="p-6 border-b border-slate-100">
                             <h2 class="text-lg font-extrabold text-navy-900">My Hospital Invoices & Official Receipts</h2>
-                            <p class="text-xs text-slate-500">View itemized charges and settle pending balances securely.</p>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-left text-sm">
@@ -1807,25 +1349,22 @@
             }
         }
 
-        function handlePatientBookSubmit(e) {
+        async function handlePatientBookSubmit(e) {
             e.preventDefault();
             const doctorId = document.getElementById('pat-book-doctor').value;
             const date = document.getElementById('pat-book-date').value;
             const timeSlot = document.querySelector('input[name="patTimeSlot"]:checked')?.value;
             const reason = document.getElementById('pat-book-reason').value;
 
-            if (ClinicalEngine.bookAppointment({ patientId: store.session.patientId, doctorId, date, timeSlot, reason })) {
+            if (await ClinicalEngine.bookAppointment({ patientId: store.session.patientId, doctorId, date, timeSlot, reason })) {
                 setTab('overview');
             }
         }
 
-        // ------------------------------------------
-        // 9B. DOCTOR WORKBENCH (Strictly Scoped to own doctorId)
-        // ------------------------------------------
         function renderDoctorPortal(user) {
-            const mySchedule = store.state.appointments.filter(a => a.doctorId === user.doctorId);
+            const mySchedule = store.state.appointments;
             const activeConsultations = mySchedule.filter(a => a.status === 'Scheduled');
-            const myIssuedRx = store.state.prescriptions.filter(r => r.doctorId === user.doctorId);
+            const myIssuedRx = store.state.prescriptions;
 
             if (AppState.activeTab === 'overview') {
                 return `
@@ -1982,7 +1521,7 @@
             list.appendChild(row);
         }
 
-        function handleDoctorPrescribeSubmit(e) {
+        async function handleDoctorPrescribeSubmit(e) {
             e.preventDefault();
             const appointmentId = document.getElementById('rx-appointment-id').value;
             const diagnosis = document.getElementById('rx-diagnosis').value;
@@ -1996,14 +1535,11 @@
                 duration: r.querySelector('.med-dur').value
             })).filter(m => m.name.trim() !== '');
 
-            if (ClinicalEngine.createPrescription({ appointmentId, diagnosis, medicines, instructions })) {
+            if (await ClinicalEngine.createPrescription({ appointmentId, diagnosis, medicines, instructions })) {
                 setTab('overview');
             }
         }
 
-        // ------------------------------------------
-        // 9C. AUTHORIZED STAFF PORTAL (Registration, Scheduling, Billing)
-        // ------------------------------------------
         function renderStaffPortal(user) {
             const patients = store.state.patients;
             const doctors = store.state.users.filter(u => u.role === 'DOCTOR');
@@ -2032,7 +1568,6 @@
                             </div>
                         </div>
 
-                        <!-- Master Patient Directory -->
                         <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
                             <div class="p-5 border-b border-slate-100 flex items-center justify-between">
                                 <h3 class="font-bold text-navy-900">Registered Patient Master Index</h3>
@@ -2073,7 +1608,7 @@
                 return `
                     <div class="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
                         <h2 class="text-xl font-extrabold text-navy-900">New Patient Registration (FR2)</h2>
-                        <p class="text-xs text-slate-500 mt-1">Auto-generates unique Patient ID (PAT-2026-XXX) and provisions secure Patient Portal login.</p>
+                        <p class="text-xs text-slate-500 mt-1">Auto-generates unique Patient ID (PAT-2026-XXX) in MongoDB and provisions Patient Portal login.</p>
 
                         <form onsubmit="handleStaffRegisterPatient(event)" class="mt-6 space-y-4">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -2196,7 +1731,6 @@
             if (AppState.activeTab === 'billing-desk') {
                 return `
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                        <!-- Create Invoice Form -->
                         <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm self-start">
                             <h3 class="text-lg font-extrabold text-navy-900">Generate Itemized Invoice (FR5)</h3>
                             <p class="text-xs text-slate-500 mt-1">Aggregate consultation, lab diagnostics, and pharmacy charges.</p>
@@ -2237,7 +1771,6 @@
                             </form>
                         </div>
 
-                        <!-- All Invoices Ledger -->
                         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
                             <div class="p-5 border-b border-slate-100">
                                 <h3 class="font-bold text-navy-900">Hospital Billing & Receipt Ledger</h3>
@@ -2283,9 +1816,9 @@
             }
         }
 
-        function handleStaffRegisterPatient(e) {
+        async function handleStaffRegisterPatient(e) {
             e.preventDefault();
-            const ok = ClinicalEngine.registerPatient({
+            const ok = await ClinicalEngine.registerPatient({
                 fullName: document.getElementById('stf-pat-name').value,
                 email: document.getElementById('stf-pat-email').value,
                 age: document.getElementById('stf-pat-age').value,
@@ -2298,7 +1831,7 @@
             if (ok) setTab('overview');
         }
 
-        function handleStaffBookSubmit(e) {
+        async function handleStaffBookSubmit(e) {
             e.preventDefault();
             const patientId = document.getElementById('stf-apt-patient').value;
             const doctorId = document.getElementById('stf-apt-doctor').value;
@@ -2306,12 +1839,12 @@
             const timeSlot = document.querySelector('input[name="stfTimeSlot"]:checked')?.value;
             const reason = document.getElementById('stf-apt-reason').value;
 
-            if (ClinicalEngine.bookAppointment({ patientId, doctorId, date, timeSlot, reason })) {
+            if (await ClinicalEngine.bookAppointment({ patientId, doctorId, date, timeSlot, reason })) {
                 setTab('overview');
             }
         }
 
-        function handleStaffCreateInvoice(e) {
+        async function handleStaffCreateInvoice(e) {
             e.preventDefault();
             const patientId = document.getElementById('bill-patient-id').value;
             const rows = document.querySelectorAll('.bill-item-row');
@@ -2320,14 +1853,11 @@
                 category: r.querySelector('.item-cat').value,
                 amount: r.querySelector('.item-amt').value
             }));
-            if (ClinicalEngine.generateInvoice({ patientId, items })) {
+            if (await ClinicalEngine.generateInvoice({ patientId, items })) {
                 renderApp();
             }
         }
 
-        // ------------------------------------------
-        // 9D. ADMIN PORTAL (Oversight, RBAC Accounts, Security Audit Logs)
-        // ------------------------------------------
         function renderAdminPortal(user) {
             const users = store.state.users;
             const logs = store.state.auditLogs;
@@ -2339,11 +1869,8 @@
                             <div>
                                 <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Executive Hospital Governance • Administrator: ${user.fullName}</span>
                                 <h2 class="text-2xl font-extrabold text-navy-900 mt-0.5">System Health, Security & Operations</h2>
-                                <p class="text-xs text-slate-500 mt-1">NFR1 Encryption Active • NFR2 Strict RBAC Isolation Enforced • NFR3 99.98% Operational Uptime</p>
+                                <p class="text-xs text-slate-500 mt-1">MongoDB Atlas Connected • JWT Auth Active • Strict Server-Side RBAC Enforced</p>
                             </div>
-                            <button onclick="store.resetDatabase(); renderApp(); showToast('Hospital baseline state restored.', 'success');" class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-700 transition">
-                                Restore Baseline Data
-                            </button>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
@@ -2365,7 +1892,6 @@
                             </div>
                         </div>
 
-                        <!-- Recent Security & Operational Audit Trail -->
                         <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
                             <div class="p-5 border-b border-slate-100 flex items-center justify-between">
                                 <h3 class="font-bold text-navy-900">Real-Time Security & Compliance Audit Trail</h3>
@@ -2393,7 +1919,6 @@
                     <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
                         <div class="p-6 border-b border-slate-100">
                             <h2 class="text-lg font-extrabold text-navy-900">Role-Based Access Control (RBAC) Account Registry</h2>
-                            <p class="text-xs text-slate-500">Manage hospital access credentials and account status.</p>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-left text-sm">
@@ -2441,7 +1966,7 @@
                 return `
                     <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
                         <div class="p-6 border-b border-slate-100">
-                            <h2 class="text-lg font-extrabold text-navy-900">Complete Security & Transaction Audit Log (NFR1 / NFR2)</h2>
+                            <h2 class="text-lg font-extrabold text-navy-900">Complete Security & Transaction Audit Log</h2>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-left text-xs">
@@ -2472,21 +1997,19 @@
             }
         }
 
-        function toggleUserStatus(targetUserId) {
-            if (!AuthController.guard(['ADMIN'])) return;
-            const target = store.state.users.find(u => u.userId === targetUserId);
-            if (!target) return;
-            target.active = !target.active;
-            store.logAudit('ADMIN', store.session.fullName, 'ACCOUNT_STATUS_CHANGED', `${target.active ? 'Activated' : 'Suspended'} user ${target.username} (${target.role}).`);
-            store.save();
-            renderApp();
-            showToast(`Account ${target.username} is now ${target.active ? 'Active' : 'Suspended'}.`, 'success');
+        async function toggleUserStatus(targetUserId) {
+            try {
+                const updated = await apiRequest(`/admin/users/${targetUserId}/toggle`, { method: 'PATCH' });
+                await store.syncWorkspace();
+                renderApp();
+                showToast(`Account ${updated.username} is now ${updated.active ? 'Active' : 'Suspended'}.`, 'success');
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
         }
 
         // ==========================================
-        // 10. MAIN RENDER LOOP
-        // ==========================================
-        // 10. MAIN RENDER LOOP & SCROLL OBSERVERS
+        // 9. 3D HERO SCENE & SCROLL ANIMATIONS
         // ==========================================
         let hero3DAnimId = null;
 
@@ -2518,7 +2041,6 @@
             }
             resizeCanvas();
 
-            // Uniform 3D Vector Math & Aspect-Ratio-Locked Perspective Projection
             function rotatePoint(p, rx, ry, rz) {
                 let { x, y, z } = p;
                 const cy = Math.cos(rx), sy = Math.sin(rx);
@@ -2537,7 +2059,6 @@
                 return { x: x3, y: y3, z };
             }
 
-            // Symmetric focal length ensures zero stretching on ultrawide or full-screen displays
             function project3D(p, focalLength = 640) {
                 const scale = focalLength / (focalLength + p.z);
                 return {
@@ -2548,7 +2069,6 @@
                 };
             }
 
-            // Build 3D Cylinder Mesh helper
             function createCylinderPolygons(radiusTop, radiusBottom, h, segments, colorFn, offset, rot, stroke = null) {
                 const polys = [];
                 const halfH = h / 2;
@@ -2567,16 +2087,11 @@
                         return { x: r.x + offset.x, y: r.y + offset.y, z: r.z + offset.z };
                     });
 
-                    polys.push({
-                        pts,
-                        fill: colorFn(midA),
-                        stroke
-                    });
+                    polys.push({ pts, fill: colorFn(midA), stroke });
                 }
                 return polys;
             }
 
-            // Build Circular Cap Disk for Cylinder Ends
             function createCapPolygon(radius, yPos, segments, fill, offset, rot, stroke = null) {
                 const pts = [];
                 for (let i = 0; i < segments; i++) {
@@ -2604,17 +2119,13 @@
 
                 hero3DAnimId = requestAnimationFrame(renderFrame);
                 const t = (now - startTime) * 0.001;
-
-                // Uniform scale driven strictly by height so wide screens never distort proportions
                 const scaleFactor = Math.min(Math.max(height / 315, 0.95), 1.48);
 
                 ctx.clearRect(0, 0, width, height);
-
                 const scenePolys = [];
 
-                // Smooth, executive ambient floating & gentle 3D rotation
                 const floatY = Math.sin(t * 1.35) * 11;
-                const pump = (Math.sin(t * 1.65) + 1) * 16; // Smooth fluid draw/dispense cycle
+                const pump = (Math.sin(t * 1.65) + 1) * 16;
                 const syrOffset = { x: 10, y: -6 + floatY, z: 0 };
                 const syrRot = {
                     x: 0.24 + Math.sin(t * 0.7) * 0.07,
@@ -2634,87 +2145,39 @@
                 function pushCylinder(rTop, rBot, h, segs, colorFn, localY, stroke = null) {
                     const raw = createCylinderPolygons(rTop, rBot, h, segs, colorFn, { x: 0, y: localY, z: 0 }, { x: 0, y: 0, z: 0 }, stroke);
                     for (const poly of raw) {
-                        scenePolys.push({
-                            pts: poly.pts.map(toWorld),
-                            fill: poly.fill,
-                            stroke: poly.stroke
-                        });
+                        scenePolys.push({ pts: poly.pts.map(toWorld), fill: poly.fill, stroke: poly.stroke });
                     }
                 }
 
                 function pushCap(r, localY, segs, fill, stroke = null) {
                     const raw = createCapPolygon(r, localY, segs, fill, { x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }, stroke);
                     for (const poly of raw) {
-                        scenePolys.push({
-                            pts: poly.pts.map(toWorld),
-                            fill: poly.fill,
-                            stroke: poly.stroke
-                        });
+                        scenePolys.push({ pts: poly.pts.map(toWorld), fill: poly.fill, stroke: poly.stroke });
                     }
                 }
 
-                // 1. Plunger Thumb Press Flange (Teal Anodized Finish)
-                pushCylinder(26, 26, 6, 24,
-                    a => `hsl(174, 86%, ${42 + Math.cos(a) * 18}%)`,
-                    -132 + pump, 'rgba(255,255,255,0.18)'
-                );
+                pushCylinder(26, 26, 6, 24, a => `hsl(174, 86%, ${42 + Math.cos(a) * 18}%)`, -132 + pump, 'rgba(255,255,255,0.18)');
                 pushCap(26, -135 + pump, 24, '#2DD4BF', 'rgba(255,255,255,0.25)');
-
-                // 2. Precision Plunger Shaft (Polished Chrome)
-                pushCylinder(6.5, 6.5, 86, 16,
-                    a => `hsl(212, 24%, ${74 + Math.cos(a) * 20}%)`,
-                    -88 + pump
-                );
-
-                // 3. Dual-Seal Medical Rubber Stopper
-                pushCylinder(19.2, 19.2, 13, 24,
-                    a => `hsl(218, 48%, ${14 + Math.cos(a) * 9}%)`,
-                    -44 + pump
-                );
+                pushCylinder(6.5, 6.5, 86, 16, a => `hsl(212, 24%, ${74 + Math.cos(a) * 20}%)`, -88 + pump);
+                pushCylinder(19.2, 19.2, 13, 24, a => `hsl(218, 48%, ${14 + Math.cos(a) * 9}%)`, -44 + pump);
                 pushCap(19.2, -50.5 + pump, 24, '#0F172A');
 
-                // 4. Luminous Teal Clinical Fluid Chamber
                 const serumH = Math.max(28, 78 - pump);
                 const serumCenterY = 41 - serumH * 0.5;
-                pushCylinder(18.6, 18.6, serumH, 24,
-                    a => `hsla(174, 94%, ${46 + Math.cos(a) * 18}%, 0.9)`,
-                    serumCenterY
-                );
+                pushCylinder(18.6, 18.6, serumH, 24, a => `hsla(174, 94%, ${46 + Math.cos(a) * 18}%, 0.9)`, serumCenterY);
                 pushCap(18.6, serumCenterY - serumH * 0.5, 24, 'rgba(94, 234, 212, 0.92)');
 
-                // 5. Ergonomic Barrel Finger Flange
-                pushCylinder(33, 33, 6, 28,
-                    a => `rgba(241, 245, 249, ${0.78 + Math.cos(a) * 0.18})`,
-                    -68, 'rgba(255,255,255,0.28)'
-                );
+                pushCylinder(33, 33, 6, 28, a => `rgba(241, 245, 249, ${0.78 + Math.cos(a) * 0.18})`, -68, 'rgba(255,255,255,0.28)');
                 pushCap(33, -71, 28, 'rgba(226, 232, 240, 0.65)');
+                pushCylinder(21.5, 21.5, 114, 28, a => {
+                    const spec = Math.pow(Math.max(0, Math.cos(a - 0.5)), 4);
+                    return `rgba(224, 242, 254, ${0.18 + spec * 0.42})`;
+                }, -11, 'rgba(255, 255, 255, 0.14)');
 
-                // 6. Borosilicate Translucent Glass Barrel with Specular Sheen
-                pushCylinder(21.5, 21.5, 114, 28,
-                    a => {
-                        const spec = Math.pow(Math.max(0, Math.cos(a - 0.5)), 4);
-                        return `rgba(224, 242, 254, ${0.18 + spec * 0.42})`;
-                    },
-                    -11, 'rgba(255, 255, 255, 0.14)'
-                );
+                pushCylinder(13, 9.5, 16, 20, a => `hsl(174, 88%, ${38 + Math.cos(a) * 16}%)`, 54, 'rgba(255,255,255,0.16)');
+                pushCylinder(6.5, 4.5, 11, 16, a => `hsl(210, 28%, ${80 + Math.cos(a) * 16}%)`, 67);
+                pushCylinder(2.1, 0.7, 74, 12, a => `hsl(210, 32%, ${84 + Math.cos(a) * 15}%)`, 108);
 
-                // 7. Luer-Lock Collar & Tapered Nozzle Tip
-                pushCylinder(13, 9.5, 16, 20,
-                    a => `hsl(174, 88%, ${38 + Math.cos(a) * 16}%)`,
-                    54, 'rgba(255,255,255,0.16)'
-                );
-                pushCylinder(6.5, 4.5, 11, 16,
-                    a => `hsl(210, 28%, ${80 + Math.cos(a) * 16}%)`,
-                    67
-                );
-
-                // 8. Surgical-Grade Beveled Stainless-Steel Needle
-                pushCylinder(2.1, 0.7, 74, 12,
-                    a => `hsl(210, 32%, ${84 + Math.cos(a) * 15}%)`,
-                    108
-                );
-
-                // Painter's Algorithm Depth Sorting (Back-to-Front)
                 for (const poly of scenePolys) {
                     let zSum = 0;
                     for (let i = 0; i < poly.pts.length; i++) zSum += poly.pts[i].z;
@@ -2722,13 +2185,9 @@
                 }
                 scenePolys.sort((a, b) => b.avgZ - a.avgZ);
 
-                // Soft Ambient Glow Behind Syringe
                 const centerProj = project3D(toWorld({ x: 0, y: 0, z: 0 }));
                 const glowRadius = 155 * scaleFactor;
-                const radialGlow = ctx.createRadialGradient(
-                    centerProj.x, centerProj.y, 10,
-                    centerProj.x, centerProj.y, glowRadius
-                );
+                const radialGlow = ctx.createRadialGradient(centerProj.x, centerProj.y, 10, centerProj.x, centerProj.y, glowRadius);
                 radialGlow.addColorStop(0, 'rgba(45, 212, 191, 0.22)');
                 radialGlow.addColorStop(0.6, 'rgba(0, 180, 162, 0.07)');
                 radialGlow.addColorStop(1, 'rgba(10, 25, 47, 0)');
@@ -2737,14 +2196,11 @@
                 ctx.arc(centerProj.x, centerProj.y, glowRadius, 0, Math.PI * 2);
                 ctx.fill();
 
-                // Render Depth-Sorted Syringe Polygons
                 for (const poly of scenePolys) {
                     const proj = poly.pts.map(p => project3D(p));
                     ctx.beginPath();
                     ctx.moveTo(proj[0].x, proj[0].y);
-                    for (let i = 1; i < proj.length; i++) {
-                        ctx.lineTo(proj[i].x, proj[i].y);
-                    }
+                    for (let i = 1; i < proj.length; i++) ctx.lineTo(proj[i].x, proj[i].y);
                     ctx.closePath();
                     ctx.fillStyle = poly.fill;
                     ctx.fill();
@@ -2754,32 +2210,6 @@
                         ctx.stroke();
                     }
                 }
-
-                // Calibrated Volumetric Graduation Markings (1ml - 5ml) on Front Barrel Surface
-                const tickLevels = [-46, -33, -20, -7, 6, 19, 32];
-                ctx.lineCap = 'round';
-                tickLevels.forEach((yTick, idx) => {
-                    const isMajor = idx % 2 === 0;
-                    const spanAngle = isMajor ? 0.42 : 0.24;
-                    const rTick = 21.8;
-                    const pStart = project3D(toWorld({
-                        x: Math.sin(-spanAngle) * rTick,
-                        y: yTick,
-                        z: -Math.cos(-spanAngle) * rTick
-                    }));
-                    const pEnd = project3D(toWorld({
-                        x: Math.sin(spanAngle) * rTick,
-                        y: yTick,
-                        z: -Math.cos(spanAngle) * rTick
-                    }));
-
-                    ctx.beginPath();
-                    ctx.moveTo(pStart.x, pStart.y);
-                    ctx.lineTo(pEnd.x, pEnd.y);
-                    ctx.strokeStyle = isMajor ? 'rgba(255, 255, 255, 0.78)' : 'rgba(255, 255, 255, 0.45)';
-                    ctx.lineWidth = isMajor ? 1.6 : 1.1;
-                    ctx.stroke();
-                });
             }
 
             hero3DAnimId = requestAnimationFrame(renderFrame);
@@ -2804,7 +2234,6 @@
                 entries.forEach(entry => {
                     if (entry.isIntersecting) {
                         entry.target.classList.add('is-visible');
-                        // Trigger numeric count-up if element contains stat-counter
                         const counter = entry.target.querySelector('.stat-counter');
                         if (counter && !counter.dataset.animated) {
                             counter.dataset.animated = 'true';
@@ -2842,7 +2271,8 @@
             }
         }
 
-        window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', async () => {
+            await store.syncWorkspace();
             renderApp();
         });
     </script>
